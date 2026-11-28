@@ -6,7 +6,7 @@ import { OrderModule } from '@modules/order/order.module';
 import { PaymentModule } from '@modules/payment/payment.module';
 import { PurchaseModule } from '@modules/purchase/purchase.module';
 import { IdempotencyModule } from '@infrastructure/idempotency/idempotency.module';
-import { S3StorageModule } from '@infrastructure/storage/storage.module';
+import { StorageModule } from '@infrastructure/storage/storage.module';
 
 @Module({
   imports: [
@@ -17,7 +17,7 @@ import { S3StorageModule } from '@infrastructure/storage/storage.module';
     ProductModule,
     PurchaseModule,
     IdempotencyModule,
-    S3StorageModule,
+    StorageModule,
   ],
 })
 export class AppModule {}

@@ -1,8 +1,9 @@
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { StorageServiceInterface } from '../contracts/storage.service';
+import { EnvSchema } from '@config/env.schema';
 
 export class S3StorageService implements StorageServiceInterface{
-  private readonly bucket = process.env.S3_BUCKET_NAME!;
+  private readonly bucket = EnvSchema.S3_BUCKET_NAME;
 
   constructor(
     private readonly s3Client: S3Client,
@@ -12,7 +13,7 @@ export class S3StorageService implements StorageServiceInterface{
     key: string,
     file: Buffer,
     contentType: string,
-  ): Promise<void> {
+  ): Promise<string> {
     await this.s3Client.send(
       new PutObjectCommand({
         Bucket: this.bucket,
@@ -21,6 +22,9 @@ export class S3StorageService implements StorageServiceInterface{
         ContentType: contentType,
       }),
     );
+
+    const completePath = EnvSchema.S3_ENDPOINT + "/" + EnvSchema.S3_BUCKET_NAME + "/" + key
+    return completePath
   }
 
   async delete(key: string): Promise<void> {

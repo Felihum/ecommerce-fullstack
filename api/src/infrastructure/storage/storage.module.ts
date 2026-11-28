@@ -12,12 +12,10 @@ const endpoint = EnvSchema.S3_ENDPOINT;
         useFactory: () => new S3StorageService(
             new S3Client({
                 region: EnvSchema.S3_REGION,
-
                 ...(endpoint && {
                     endpoint,
                     forcePathStyle: true,
                 }),
-
                 credentials: {
                     accessKeyId: EnvSchema.S3_ACCESS_KEY_ID,
                     secretAccessKey: EnvSchema.S3_SECRET_ACCESS_KEY,
@@ -30,4 +28,4 @@ const endpoint = EnvSchema.S3_ENDPOINT;
     S3StorageService,
   ],
 })
-export class S3StorageModule {}
+export class StorageModule {}
