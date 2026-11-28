@@ -44,13 +44,15 @@ export class ProductEntity {
 
     @Column({
         type: 'text',
+        nullable: true
     })
-    imageUrl: string;
+    imageUrl: string | null;
 
     @Column({
         type: 'text',
+        nullable: true
     })
-    contentUrl: string;
+    contentUrl: string | null;
 
     @CreateDateColumn({
         type: 'timestamp',
@@ -116,10 +118,10 @@ export class ProductTypeOrmRepository
         context?: TransactionContextInterface,
     ): Promise<Product> {
         const repository = this.getRepository(context);
+        
+        const persistenceObj = this.toPersistence(product)
 
-        const entity = repository.create(
-            this.toPersistence(product),
-        );
+        const entity = repository.create(persistenceObj);
 
         const savedEntity = await repository.save(entity);
 
@@ -168,8 +170,8 @@ export class ProductTypeOrmRepository
             entity.title,
             entity.description,
             Number(entity.price),
-            entity.contentUrl,
-            entity.imageUrl,
+            entity.contentUrl ?? undefined,
+            entity.imageUrl ?? undefined,
             Number(entity.discount),
             ULID.from(entity.id),
             entity.createdAt,

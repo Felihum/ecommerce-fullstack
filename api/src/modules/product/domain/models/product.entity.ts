@@ -6,9 +6,9 @@ export class Product{
     public title: string
     public description: string
     public price: number
-    public contentUrl: string
+    public contentUrl: string | null
     public discount: Discount
-    public imageUrl: string
+    public imageUrl: string | null
     public createdAt: Date
     public updatedAt: Date
 
@@ -16,8 +16,8 @@ export class Product{
         title: string,
         description: string,
         price: number,
-        contentUrl: string,
-        imageUrl: string,
+        contentUrl?: string,
+        imageUrl?: string,
         discount?: number,
         id?: ULID,
         createdAt?: Date,
@@ -26,9 +26,9 @@ export class Product{
         this.id = id ?? ULID.create()
         this.title = title
         this.description = description
-        this.contentUrl = contentUrl
+        this.contentUrl = contentUrl ?? null
         this.price = price
-        this.imageUrl = imageUrl
+        this.imageUrl = imageUrl ?? null
         this.discount = Discount.create(discount ?? 0)
         this.createdAt = createdAt ?? new Date()
         this.updatedAt = updatedAt ?? new Date()

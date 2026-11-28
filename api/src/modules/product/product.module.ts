@@ -1,8 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule, getRepositoryToken } from "@nestjs/typeorm";
-import { DataSource, Repository } from "typeorm";
-import { TypeOrmTransactionContext } from "@infrastructure/database/typeorm/typeorm-transaction-context";
-import { TypeOrmUnitOfWork } from "@infrastructure/database/typeorm/typeorm-unit-of-work";
+import { Repository } from "typeorm";
 import { CreateProductUseCase } from "./domain/use-cases/create-product.use-case";
 import { ProductEntity, ProductTypeOrmRepository } from "./infrastructure/product.typeorm.repository";
 import { ProductController } from "./presentation/product.controller";
@@ -10,13 +8,17 @@ import { ProductRepositoryInterface } from "./domain/contracts/product.repositor
 import { UpdateProductUseCase } from "./domain/use-cases/update-product.use-case";
 import { ListProductsUseCase } from "./domain/use-cases/list-products.use-case";
 import { AuthModule } from "@modules/auth/auth.module";
+import { StorageServiceInterface } from "@infrastructure/storage/contracts/storage.service";
+import { S3StorageService } from "@infrastructure/storage/s3/s3.service";
+import { StorageModule } from "@infrastructure/storage/storage.module";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       ProductEntity,
     ]),
-    AuthModule
+    AuthModule,
+    StorageModule
   ],
 
   controllers: [
@@ -50,11 +52,14 @@ import { AuthModule } from "@modules/auth/auth.module";
       provide: CreateProductUseCase,
       useFactory: (
         productRepository: ProductRepositoryInterface,
+        storageService: StorageServiceInterface
       ) => new CreateProductUseCase(
         productRepository,
+        storageService
       ),
       inject: [
         ProductTypeOrmRepository,
+        S3StorageService
       ],
     },
     {
