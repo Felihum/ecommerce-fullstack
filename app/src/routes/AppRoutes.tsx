@@ -5,6 +5,7 @@ import Home from '../pages/Home';
 import QuemSomos from '../pages/QuemSomos';
 import TermosDeUso from '../pages/TermosDeUso';
 import Privacidade from '../pages/Privacidade';
+import ExplorePage from '../pages/ExplorePage';
 
 type AppRoutesProps = {
   onOpenAuth?: () => void;
@@ -24,6 +25,7 @@ function AppRoutes({ onOpenAuth }: AppRoutesProps) {
       <Route path="/quem-somos" element={<QuemSomos />} />
       <Route path="/termos" element={<TermosDeUso />} />
       <Route path="/privacidade" element={<Privacidade />} />
+      <Route path="/explorar" element={<ExplorePage />} />
     </Routes>
   );
 }
