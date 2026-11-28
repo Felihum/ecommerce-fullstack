@@ -18,6 +18,7 @@ const envSchema = z.object({
 
     S3_REGION: z.string().min(1),
     S3_ENDPOINT: z.string().min(1),
+    S3_PUBLIC_ENDPOINT: z.string().min(1),
     S3_ACCESS_KEY_ID: z.string().min(1),
     S3_SECRET_ACCESS_KEY: z.string().min(1),
     S3_BUCKET_NAME: z.string().min(1)

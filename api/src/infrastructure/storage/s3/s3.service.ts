@@ -23,7 +23,7 @@ export class S3StorageService implements StorageServiceInterface{
       }),
     );
 
-    const completePath = EnvSchema.S3_ENDPOINT + "/" + EnvSchema.S3_BUCKET_NAME + "/" + key
+    const completePath = EnvSchema.S3_PUBLIC_ENDPOINT + "/" + EnvSchema.S3_BUCKET_NAME + "/" + key
     return completePath
   }
 
