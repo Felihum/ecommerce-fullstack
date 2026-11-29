@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiUrl } from '../api/api';
-import BannerCta from '../components/BannerCta';
-import BookCard, { type Book } from '../components/BookCard';
+import { apiUrl } from '../../api/api';
+import BannerCta from '../../components/BannerCta/BannerCta';
+import BookCard, { type Book } from '../../components/BookCard/BookCard';
 import './Home.css';
 
 type ProductDict = {

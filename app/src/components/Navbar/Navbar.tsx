@@ -1,7 +1,9 @@
+
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import logo from '../logo.png';
+import logo from '../../logo.png';
 import './Navbar.css';
+import { useAuth } from '../../modules/auth/context/use-auth';
 
 type NavbarProps = {
   onOpenAuth: () => void;
@@ -12,8 +14,12 @@ type ExploreTab = 'livros' | 'autores' | 'editoras';
 function Navbar({ onOpenAuth }: NavbarProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  const { user, isAuthenticated, logout } = useAuth();
+
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   useEffect(() => {
     setSearch(searchParams.get('q') ?? '');
@@ -21,7 +27,9 @@ function Navbar({ onOpenAuth }: NavbarProps) {
 
   function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     const currentTab = searchParams.get('tab');
+
     const validTab: ExploreTab =
       currentTab === 'autores' || currentTab === 'editoras'
         ? currentTab
@@ -48,6 +56,12 @@ function Navbar({ onOpenAuth }: NavbarProps) {
 
     setMenuOpen(false);
     navigate(`/explorar?${params.toString()}`);
+  }
+
+  function handleLogout() {
+    logout();
+    setProfileMenuOpen(false);
+    navigate('/');
   }
 
   return (
@@ -77,6 +91,7 @@ function Navbar({ onOpenAuth }: NavbarProps) {
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             <span>Explorar</span>
+
             <svg
               className={`chevron-icon ${menuOpen ? 'open' : ''}`}
               width="14"
@@ -102,6 +117,7 @@ function Navbar({ onOpenAuth }: NavbarProps) {
               >
                 Livros
               </button>
+
               <button
                 type="button"
                 className="dropdown-item"
@@ -109,6 +125,7 @@ function Navbar({ onOpenAuth }: NavbarProps) {
               >
                 Autores
               </button>
+
               <button
                 type="button"
                 className="dropdown-item"
@@ -120,9 +137,75 @@ function Navbar({ onOpenAuth }: NavbarProps) {
           )}
         </div>
 
-        <button type="button" className="login-btn" onClick={onOpenAuth}>
-          Entrar
-        </button>
+        {isAuthenticated ? (
+          <div className="profile-wrapper">
+            <button
+              type="button"
+              className="avatar-btn"
+              aria-label="Abrir menu do usuário"
+              aria-expanded={profileMenuOpen}
+              onClick={() => setProfileMenuOpen((prev) => !prev)}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+              </svg>
+            </button>
+
+            {profileMenuOpen && (
+              <div className="profile-dropdown">
+                <div className="profile-info">
+                  <strong>{user?.name}</strong>
+                  <span>{user?.email}</span>
+                </div>
+
+                <div className="profile-divider" />
+
+                <button
+                  type="button"
+                  className="profile-logout"
+                  onClick={handleLogout}
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+
+                  Sair
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="login-btn"
+            onClick={onOpenAuth}
+          >
+            Entrar
+          </button>
+        )}
       </div>
     </header>
   );

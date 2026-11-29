@@ -1,11 +1,11 @@
 import React from 'react';
 import { Route, Routes, useParams } from 'react-router-dom';
 import BookDetailsPage from '../pages/BookDetailsPage/BookDetailsPage';
-import Home from '../pages/Home';
-import QuemSomos from '../pages/QuemSomos';
-import TermosDeUso from '../pages/TermosDeUso';
-import Privacidade from '../pages/Privacidade';
-import ExplorePage from '../pages/ExplorePage';
+import Home from '../pages/Home/Home';
+import QuemSomos from '../pages/FooterPages/QuemSomos';
+import TermosDeUso from '../pages/FooterPages/TermosDeUso';
+import Privacidade from '../pages/FooterPages/Privacidade';
+import ExplorePage from '../pages/ExplorePage/ExplorePage';
 
 type AppRoutesProps = {
   onOpenAuth?: () => void;

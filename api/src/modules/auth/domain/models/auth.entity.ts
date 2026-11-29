@@ -48,4 +48,13 @@ export class User {
         this.password = password
         this.addressId = addressId ?? null
     }
+
+    toDict(){
+        return {
+            id: this.id.toString(),
+            cpf: this.cpf.toString(),
+            name: this.name,
+            email: this.email.toString(),
+        }
+    }
 }
