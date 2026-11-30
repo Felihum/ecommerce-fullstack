@@ -1,22 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiUrl } from '../../api/api';
-import BannerCta from '../../components/BannerCta/BannerCta';
 import BookCard, { type Book } from '../../components/BookCard/BookCard';
 import './Home.css';
+import Navbar from '../../components/Navbar/Navbar';
 
 type ProductDict = {
   id?: string;
   title?: string;
   description?: string;
   price?: number;
-  contentUrl?: string | null;
   discount?: number;
   imageUrl?: string | null;
-};
-
-type HomeProps = {
-  onOpenAuth?: () => void;
 };
 
 function mapProductToBook(raw: ProductDict, index: number): Book {
@@ -30,7 +25,7 @@ function mapProductToBook(raw: ProductDict, index: number): Book {
   };
 }
 
-function Home({ onOpenAuth }: HomeProps) {
+function Home() {
   const navigate = useNavigate();
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,8 +77,8 @@ function Home({ onOpenAuth }: HomeProps) {
 
   return (
     <main className="home-page">
-      <BannerCta onActionClick={onOpenAuth} />
-
+      <Navbar />
+      
       <section className="featured-section" aria-labelledby="featured-heading">
         <header className="section-header">
           <h1 id="featured-heading" className="section-title">

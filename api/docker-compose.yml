@@ -80,7 +80,7 @@ services:
       PERSISTENCE: "1"
       S3_BUCKET_NAME: ${S3_BUCKET_NAME}
     volumes:
-      - "./localstack/init:/etc/localstack/init/ready.d"
+      - "./localstack/init/ready.d:/etc/localstack/init/ready.d"
       - localstack_data:/var/lib/localstack
     healthcheck:
       test:

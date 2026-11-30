@@ -4,16 +4,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import logo from '../../logo.png';
 import './Navbar.css';
 import { useAuth } from '../../modules/auth/context/use-auth';
-
-type NavbarProps = {
-  onOpenAuth: () => void;
-};
+import AuthModal from '../AuthModal/AuthModal';
 
 type ExploreTab = 'livros' | 'autores' | 'editoras';
 
-function Navbar({ onOpenAuth }: NavbarProps) {
+function Navbar() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [authOpen, setAuthOpen] = useState(false);
 
   const { user, isAuthenticated, logout } = useAuth();
 
@@ -66,6 +64,8 @@ function Navbar({ onOpenAuth }: NavbarProps) {
 
   return (
     <header className="navbar">
+      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+
       <div className="navbar-left">
         <Link to="/" className="navbar-brand" aria-label="Página inicial">
           <img src={logo} alt="Logo" className="navbar-logo" />
@@ -106,6 +106,15 @@ function Navbar({ onOpenAuth }: NavbarProps) {
             >
               <polyline points="6 9 12 15 18 9" />
             </svg>
+          </button>
+
+          <button
+            type="button"
+            className="explore-btn"
+            aria-expanded={menuOpen}
+            onClick={() => navigate("/library")}
+          >
+            <span>Minha biblioteca</span>
           </button>
 
           {menuOpen && (
@@ -201,7 +210,7 @@ function Navbar({ onOpenAuth }: NavbarProps) {
           <button
             type="button"
             className="login-btn"
-            onClick={onOpenAuth}
+            onClick={() => setAuthOpen(true)}
           >
             Entrar
           </button>

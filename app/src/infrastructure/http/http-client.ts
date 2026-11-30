@@ -6,10 +6,7 @@ import { setupAuthInterceptor } from '../../modules/auth/interceptors/auth.inter
 export class HttpClient {
     private readonly client: AxiosInstance;
 
-    constructor(
-        tokenStorage: TokenStorage,
-        onUnauthorized: () => void
-    ) {
+    constructor() {
         this.client = axios.create({
             baseURL: EnvSchema.REACT_APP_API_URL,
             withCredentials: true,
@@ -20,8 +17,6 @@ export class HttpClient {
 
         setupAuthInterceptor(
             this.client,
-            tokenStorage,
-            onUnauthorized
         );
     }
 

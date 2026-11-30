@@ -2,9 +2,9 @@ import axios, {
     AxiosInstance,
     InternalAxiosRequestConfig
 } from 'axios';
-
 import { EnvSchema } from '../../../config/env.schema';
-import { TokenStorage } from '../token-storage';
+import { tokenStorage } from '..';
+
 
 interface AuthRequestConfig extends InternalAxiosRequestConfig {
     skipAuth?: boolean;
@@ -13,8 +13,6 @@ interface AuthRequestConfig extends InternalAxiosRequestConfig {
 
 export function setupAuthInterceptor(
     client: AxiosInstance,
-    tokenStorage: TokenStorage,
-    onUnauthorized: () => void
 ): void {
     let refreshPromise: Promise<string> | null = null;
 
@@ -27,6 +25,7 @@ export function setupAuthInterceptor(
                     { withCredentials: true }
                 )
                 .then(response => {
+                    console.log("Refresh response: ", response.data)
                     const accessToken = response.data.accessToken;
 
                     tokenStorage.setAccessToken(accessToken);
@@ -88,7 +87,6 @@ export function setupAuthInterceptor(
                 return client(originalRequest);
             } catch (refreshError) {
                 tokenStorage.clear();
-                onUnauthorized();
 
                 return Promise.reject(refreshError);
             }

@@ -5,12 +5,19 @@ import { DatabaseModule } from "@infrastructure/database/typeorm/typeorm.module"
 import { Repository } from "typeorm";
 import { ListPurchaseByUserUseCase } from "./domain/use-cases/list-purchase-by-user.use-case";
 import { PurchaseRepositoryInterface } from "./domain/contracts/purchase.repository";
+import { PurchaseController } from "./presentation/purchase.controller";
+import { ProductRepositoryInterface } from "@modules/product/domain/contracts/product.repository.interface";
+import { ProductTypeOrmRepository } from "@modules/product/infrastructure/product.typeorm.repository";
+import { ProductModule } from "@modules/product/product.module";
+import { AuthModule } from "@modules/auth/auth.module";
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([
             PurchaseEntity
         ]),
+        ProductModule,
+        AuthModule,
         DatabaseModule
     ],
     providers: [
@@ -28,18 +35,21 @@ import { PurchaseRepositoryInterface } from "./domain/contracts/purchase.reposit
         {
             provide: ListPurchaseByUserUseCase,
             useFactory: (
-                purchaseRepository: PurchaseRepositoryInterface
+                purchaseRepository: PurchaseRepositoryInterface,
+                productRepository: ProductRepositoryInterface
             ) => new ListPurchaseByUserUseCase(
-                purchaseRepository
+                purchaseRepository,
+                productRepository
             ),
             inject: [
-                PurchaseTypeOrmRepository
+                PurchaseTypeOrmRepository,
+                ProductTypeOrmRepository
             ]
         }
     ],
-    // controllers: [
-
-    // ],
+    controllers: [
+        PurchaseController
+    ],
     exports: [
         ListPurchaseByUserUseCase,
         PurchaseTypeOrmRepository
