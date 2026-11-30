@@ -1,8 +1,15 @@
 .book-details-page {
-  max-width: 960px;
+  width: 100%;
   margin: 0 auto;
-  padding: 40px 24px 64px;
   background-color: var(--bg-page);
+}
+
+.book-details-page .content-section{
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px 64px;
 }
 
 .book-details-status {
@@ -14,6 +21,7 @@
 }
 
 .book-details-card {
+  width: 70%;
   display: grid;
   grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
   gap: 38px;

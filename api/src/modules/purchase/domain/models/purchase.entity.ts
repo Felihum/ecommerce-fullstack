@@ -23,4 +23,13 @@ export class Purchase {
         this.purchasedAt = purchasedAt
         this.createdAt = createdAt ?? new Date()
     }
+
+    toDict(){
+        return {
+            id: this.id.toString(),
+            userId: this.userId.toString(),
+            productId: this.productId.toString(),
+            
+        }
+    }
 }

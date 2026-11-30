@@ -23,6 +23,8 @@ export class ConfirmPaymentUseCase implements PaymentEventHandler {
     async execute(event: PaymentEvent, context: TransactionContextInterface): Promise<void> {
         
         const payment = await this.paymentRepository.findById(event.transactionId, context)
+
+        console.log("Processing payment: ", payment)
         
         if (!payment){
             throw new PaymentNotFoundException()
@@ -51,5 +53,7 @@ export class ConfirmPaymentUseCase implements PaymentEventHandler {
         await this.paymentRepository.patch(payment, context)
         await this.orderRepository.update(order, context)
         await this.purchaseRepository.insert(purchase, context)
+
+        console.log("Process completed!")
     }
 }

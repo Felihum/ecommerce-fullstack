@@ -3,6 +3,7 @@ import { UserRepositoryInterface } from "../contracts/user.repository.interface"
 import { UserNotFoundException } from "../exceptions/user-not-found.exception";
 
 export interface MeOutput {
+    id: string
     name: string,
     email: string
 }
@@ -20,6 +21,7 @@ export class MeUseCase{
         }
 
         const output: MeOutput = {
+            id: user.id.toString(),
             name: user.name,
             email: user.email.toString()
         }

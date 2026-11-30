@@ -7,6 +7,7 @@ import BookSynopsis from '../../components/BookSynopsis/BookSynopsis';
 import BookPurchaseActions from '../../components/BookPurchaseActions/BookPurchaseActions';
 import PayamentModal from '../../components/PayamentModal/PayamentModal';
 import './BookDetailsPage.css';
+import Navbar from '../../components/Navbar/Navbar';
 
 type BookDetailsPageProps = {
   book?: BookDetails;
@@ -173,42 +174,46 @@ function BookDetailsPage({
 
   return (
     <main className="book-details-page">
-      <article className="book-details-card">
-        <section className="book-details-left">
-          <DiscountBadge discount={discount} />
-          <BookCover book={displayedBook} />
-        </section>
+      <Navbar />
 
-        <section className="book-details-content">
-          <BookInfoHeader title={displayedBook.title} />
+      <div className='content-section'>
+        <article className="book-details-card">
+          <section className="book-details-left">
+            <DiscountBadge discount={discount} />
+            <BookCover book={displayedBook} />
+          </section>
 
-          <div className="book-details-price-area">
-            {discount > 0 && (
-              <p className="book-details-original-price">
-                De <span>{formatPrice(displayedBook.price)}</span>
-              </p>
-            )}
-            <p className="book-details-price">{formatPrice(finalPrice)}</p>
-            {discount > 0 && (
-              <p className="book-details-discount">
-                Economize {formatPrice(displayedBook.price - finalPrice)}
-              </p>
-            )}
-          </div>
+          <section className="book-details-content">
+            <BookInfoHeader title={displayedBook.title} />
 
-          <BookSynopsis description={displayedBook.description} />
+            <div className="book-details-price-area">
+              {discount > 0 && (
+                <p className="book-details-original-price">
+                  De <span>{formatPrice(displayedBook.price)}</span>
+                </p>
+              )}
+              <p className="book-details-price">{formatPrice(finalPrice)}</p>
+              {discount > 0 && (
+                <p className="book-details-discount">
+                  Economize {formatPrice(displayedBook.price - finalPrice)}
+                </p>
+              )}
+            </div>
 
-          <BookPurchaseActions
-            onBuy={() => setIsPaymentOpen(true)}
-          />
-        </section>
-      </article>
-      <PayamentModal
-        isOpen={isPaymentOpen}
-        book={displayedBook}
-        onClose={() => setIsPaymentOpen(false)}
-        onPay={() => onBuy?.(displayedBook)}
-      />
+            <BookSynopsis description={displayedBook.description} />
+
+            <BookPurchaseActions
+              onBuy={() => setIsPaymentOpen(true)}
+            />
+          </section>
+        </article>
+        <PayamentModal
+          isOpen={isPaymentOpen}
+          book={displayedBook}
+          onClose={() => setIsPaymentOpen(false)}
+          onPay={() => onBuy?.(displayedBook)}
+        />
+      </div>
     </main>
   );
 }

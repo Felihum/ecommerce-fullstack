@@ -40,7 +40,6 @@ export class Product{
             title: this.title,
             description: this.description,
             price: this.price,
-            contentUrl: this.contentUrl,
             discount: this.discount.getValue(),
             imageUrl: this.imageUrl,
             createdAt: this.createdAt,

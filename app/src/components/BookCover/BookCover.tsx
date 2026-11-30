@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Book } from '../BookCard';
+import type { Book } from '../BookCard/BookCard';
 import './BookCover.css';
 
 export type BookDetails = Omit<Book, 'author'> & {

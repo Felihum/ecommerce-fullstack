@@ -1,6 +1,9 @@
 .home-page {
-  max-width: 1140px;
+  width: 100%;
   margin: 0 auto;
+}
+
+.featured-section{
   padding: 32px 24px 56px;
 }
 

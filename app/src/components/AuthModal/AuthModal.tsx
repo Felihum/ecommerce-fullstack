@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { apiUrl } from '../api/api';
+import axios from 'axios';
 import './AuthModal.css';
+import { useAuth } from '../../modules/auth/context/use-auth';
 
 type AuthModalProps = {
   isOpen: boolean;
@@ -10,6 +11,8 @@ type AuthModalProps = {
 type AuthMode = 'login' | 'register';
 
 function AuthModal({ isOpen, onClose }: AuthModalProps) {
+  const { login, register } = useAuth();
+
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [cpf, setCpf] = useState('');
@@ -22,42 +25,34 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+
     setFeedback('');
     setLoading(true);
 
-    const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
-    const payload =
-      mode === 'login'
-        ? { email, password }
-        : { cpf, email, name, password };
-
     try {
-      const response = await fetch(apiUrl(endpoint), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        setFeedback(data?.message || 'Não foi possível concluir. Verifique os dados.');
+      if (mode === 'login') {
+        login({ email, password })
+      } else {
+        register({ cpf, email, name, password })
+        setFeedback('Conta criada com sucesso!');
+        setMode('login');
         return;
       }
 
-      if (data?.accessToken) {
-        localStorage.setItem('accessToken', data.accessToken);
-      }
-      if (data?.refreshToken) {
-        localStorage.setItem('refreshToken', data.refreshToken);
-      }
-
-      setFeedback(
-        mode === 'login' ? 'Login realizado com sucesso!' : 'Conta criada com sucesso!'
-      );
       onClose();
-    } catch {
-      setFeedback('Erro ao conectar com a API. Verifique se ela está rodando.');
+
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message;
+
+        setFeedback(
+          Array.isArray(message)
+            ? message.join(', ')
+            : message || 'Não foi possível concluir. Verifique os dados.'
+        );
+      } else {
+        setFeedback('Erro inesperado ao realizar a operação.');
+      }
     } finally {
       setLoading(false);
     }
@@ -69,11 +64,22 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
   }
 
   return (
-    <section className="auth-backdrop" role="dialog" aria-modal="true" aria-label="Conta">
+    <section
+      className="auth-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Conta"
+    >
       <article className="auth-card">
         <header className="auth-header">
           <h2>{mode === 'login' ? 'Entrar' : 'Criar conta'}</h2>
-          <button type="button" className="auth-close" onClick={onClose} aria-label="Fechar">
+
+          <button
+            type="button"
+            className="auth-close"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
             ✕
           </button>
         </header>
@@ -86,6 +92,7 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
           >
             Entrar
           </button>
+
           <button
             type="button"
             className={`auth-tab ${mode === 'register' ? 'active' : ''}`}
@@ -146,9 +153,15 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
             </label>
           </fieldset>
 
-          {feedback && <p className="auth-feedback">{feedback}</p>}
+          {feedback && (
+            <p className="auth-feedback">{feedback}</p>
+          )}
 
-          <button type="submit" className="auth-submit" disabled={loading}>
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
             {loading
               ? 'Aguarde...'
               : mode === 'login'

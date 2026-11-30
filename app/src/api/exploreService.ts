@@ -1,5 +1,5 @@
 import { apiUrl } from './api';
-import { type Book } from '../components/BookCard';
+import { type Book } from '../components/BookCard/BookCard';
 
 export type ExploreTab = 'livros' | 'autores' | 'editoras';
 

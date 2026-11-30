@@ -7,8 +7,8 @@ import {
   type AuthorItem,
   type ExploreTab,
   type PublisherItem,
-} from '../api/exploreService';
-import BookCard, { type Book } from '../components/BookCard';
+} from '../../api/exploreService';
+import BookCard, { type Book } from '../../components/BookCard/BookCard';
 import './ExplorePage.css';
 
 function parseTab(value: string | null): ExploreTab {
