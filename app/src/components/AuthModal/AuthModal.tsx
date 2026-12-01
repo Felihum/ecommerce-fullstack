@@ -31,9 +31,9 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
     try {
       if (mode === 'login') {
-        login({ email, password })
+        await login({ email, password })
       } else {
-        register({ cpf, email, name, password })
+        await register({ cpf, email, name, password })
         setFeedback('Conta criada com sucesso!');
         setMode('login');
         return;
