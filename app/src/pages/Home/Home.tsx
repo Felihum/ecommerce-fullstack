@@ -84,10 +84,6 @@ function Home() {
           <h1 id="featured-heading" className="section-title">
             Livros em destaque
           </h1>
-
-          <Link to="/explorar?tab=livros" className="section-more">
-            Ver mais <span aria-hidden="true">›</span>
-          </Link>
         </header>
 
         {loading && <p className="home-status">Carregando livros...</p>}

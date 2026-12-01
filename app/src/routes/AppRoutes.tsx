@@ -27,7 +27,7 @@ function AppRoutes({ onOpenAuth }: AppRoutesProps) {
       <Route path="/quem-somos" element={<QuemSomos />} />
       <Route path="/termos" element={<TermosDeUso />} />
       <Route path="/privacidade" element={<Privacidade />} />
-      <Route path="/explorar" element={<ExplorePage />} />
+      {/* <Route path="/explorar" element={<ExplorePage />} /> */}
       <Route path="/library" element={<MyLibraryPage />} />
       <Route path="/reader/:purchaseId" element={<ReaderPage />} />
     </Routes>

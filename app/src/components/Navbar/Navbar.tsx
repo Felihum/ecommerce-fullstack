@@ -88,62 +88,10 @@ function Navbar() {
             type="button"
             className="explore-btn"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            <span>Explorar</span>
-
-            <svg
-              className={`chevron-icon ${menuOpen ? 'open' : ''}`}
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            className="explore-btn"
-            aria-expanded={menuOpen}
             onClick={() => navigate("/library")}
           >
             <span>Minha biblioteca</span>
           </button>
-
-          {menuOpen && (
-            <div className="explore-dropdown">
-              <button
-                type="button"
-                className="dropdown-item"
-                onClick={() => handleSelectCategory('livros')}
-              >
-                Livros
-              </button>
-
-              <button
-                type="button"
-                className="dropdown-item"
-                onClick={() => handleSelectCategory('autores')}
-              >
-                Autores
-              </button>
-
-              <button
-                type="button"
-                className="dropdown-item"
-                onClick={() => handleSelectCategory('editoras')}
-              >
-                Editoras
-              </button>
-            </div>
-          )}
         </div>
 
         {isAuthenticated ? (
