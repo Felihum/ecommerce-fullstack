@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CreateDateColumn, Repository, UpdateDateColumn } from 'typeorm';
+import { CreateDateColumn, Repository, UpdateDateColumn, Unique } from 'typeorm';
 import { ProductRepositoryInterface } from '@modules/product/domain/contracts/product.repository.interface';
 import { Product } from '@modules/product/domain/models/product.entity';
 import { ULID } from '@shared/domain/value-objects/ulid.vo';
@@ -9,6 +9,7 @@ import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { TypeOrmTransactionContext } from '@infrastructure/database/typeorm/typeorm-transaction-context';
 
 @Entity('products')
+@Unique('UQ_products_externalId', ['externalId'])
 export class ProductEntity {
     @PrimaryColumn({
         type: 'varchar',
@@ -18,7 +19,7 @@ export class ProductEntity {
 
     @Column({
         type: 'varchar',
-        length: 150,
+        length: 300,
     })
     title: string;
 
@@ -53,6 +54,27 @@ export class ProductEntity {
         nullable: true
     })
     contentUrl: string | null;
+
+    @Column({ type: 'varchar', length: 300, nullable: true })
+    author: string | null;
+
+    @Column({ type: 'varchar', length: 200, nullable: true })
+    publisher: string | null;
+
+    @Column({ type: 'varchar', length: 20, nullable: true })
+    isbn: string | null;
+
+    @Column({ type: 'varchar', length: 64, nullable: true })
+    externalId: string | null;
+
+    @Column({ type: 'varchar', length: 20, nullable: true })
+    publishedDate: string | null;
+
+    @Column({ type: 'int', nullable: true })
+    pageCount: number | null;
+
+    @Column({ type: 'varchar', length: 10, nullable: true })
+    language: string | null;
 
     @CreateDateColumn({
         type: 'timestamp',
@@ -109,6 +131,17 @@ export class ProductTypeOrmRepository
         const entity = await repository.findOneBy({
             id: productId.toString(),
         });
+
+        return entity ? this.toDomain(entity) : null;
+    }
+
+    async findByExternalId(
+        externalId: string,
+        context?: TransactionContextInterface,
+    ): Promise<Product | null> {
+        const repository = this.getRepository(context);
+
+        const entity = await repository.findOneBy({ externalId });
 
         return entity ? this.toDomain(entity) : null;
     }
@@ -176,6 +209,15 @@ export class ProductTypeOrmRepository
             ULID.from(entity.id),
             entity.createdAt,
             entity.updatedAt,
+            {
+                author: entity.author,
+                publisher: entity.publisher,
+                isbn: entity.isbn,
+                externalId: entity.externalId,
+                publishedDate: entity.publishedDate,
+                pageCount: entity.pageCount,
+                language: entity.language,
+            },
         );
     }
 
@@ -188,6 +230,13 @@ export class ProductTypeOrmRepository
             contentUrl: product.contentUrl,
             discount: product.discount.getValue(),
             imageUrl: product.imageUrl,
+            author: product.author,
+            publisher: product.publisher,
+            isbn: product.isbn,
+            externalId: product.externalId,
+            publishedDate: product.publishedDate,
+            pageCount: product.pageCount,
+            language: product.language,
             createdAt: product.createdAt,
             updatedAt: product.updatedAt,
         };

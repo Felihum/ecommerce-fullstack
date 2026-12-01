@@ -4,6 +4,7 @@ import { TransactionContextInterface } from "@infrastructure/database/contracts/
 
 export interface PurchaseRepositoryInterface {
     listByUserId(userId: ULID, context?: TransactionContextInterface): Promise<Purchase[]>;
+    findByUserAndProduct(userId: ULID, productId: ULID, context?: TransactionContextInterface): Promise<Purchase | null>;
     findById(id: ULID, context?: TransactionContextInterface): Promise<Purchase | null>;
     insert(purchase: Purchase, context?: TransactionContextInterface): Promise<Purchase>;
 }

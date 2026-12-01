@@ -77,6 +77,23 @@ export class PurchaseTypeOrmRepository
         return purchases.map(this.toDomain);
     }
 
+    async findByUserAndProduct(
+        userId: ULID,
+        productId: ULID,
+        context?: TransactionContextInterface,
+    ): Promise<Purchase | null> {
+        const repository = this.getRepository(context);
+
+        const purchase = await repository.findOne({
+            where: {
+                userId: userId.toString(),
+                productId: productId.toString(),
+            },
+        });
+
+        return purchase ? this.toDomain(purchase) : null;
+    }
+
     async findById(
         id: ULID,
         context?: TransactionContextInterface,

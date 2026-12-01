@@ -130,6 +130,17 @@ function Navbar() {
 
                 <button
                   type="button"
+                  className="profile-menu-item"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    navigate('/admin/importar');
+                  }}
+                >
+                  Importar livros
+                </button>
+
+                <button
+                  type="button"
                   className="profile-logout"
                   onClick={handleLogout}
                 >

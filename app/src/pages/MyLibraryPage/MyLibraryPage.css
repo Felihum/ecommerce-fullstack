@@ -81,3 +81,24 @@
     padding: 60px 20px;
     color: #777;
 }
+
+.reading-progress {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #777;
+}
+
+.reading-progress__bar {
+    height: 6px;
+    border-radius: 3px;
+    background: #eee;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.reading-progress__fill {
+    height: 100%;
+    background: black;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}

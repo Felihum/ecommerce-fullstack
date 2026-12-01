@@ -10,6 +10,7 @@ import { ScheduledJobEntity } from "@infrastructure/scheduling/infrastructure/sc
 import { PaymentTransactionEntity } from "@modules/payment/infrastructure/payment.typeorm.repository";
 import { OrderEntity } from "@modules/order/infrastructure/order.typeorm.repository";
 import { PurchaseEntity } from "@modules/purchase/infrastructure/purchase.typeorm.repository";
+import { ReadingProgressEntity } from "@modules/reading-progress/infrastructure/reading-progress.typeorm.repository";
 import { ProcessedEventEntity } from "@infrastructure/idempotency/infrastructure/processed-event.typeorm.repository";
 
 export const AppDataSource = new DataSource({
@@ -28,6 +29,7 @@ export const AppDataSource = new DataSource({
         OrderEntity,
         ScheduledJobEntity,
         PurchaseEntity,
+        ReadingProgressEntity,
         PaymentTransactionEntity,
         ProcessedEventEntity
     ],

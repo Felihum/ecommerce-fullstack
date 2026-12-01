@@ -21,7 +21,12 @@ const envSchema = z.object({
     S3_PUBLIC_ENDPOINT: z.string().min(1),
     S3_ACCESS_KEY_ID: z.string().min(1),
     S3_SECRET_ACCESS_KEY: z.string().min(1),
-    S3_BUCKET_NAME: z.string().min(1)
+    S3_BUCKET_NAME: z.string().min(1),
+
+    GOOGLE_BOOKS_API_KEY: z.string().optional(),
+
+    AUTO_SEED_BOOKS: z.string().optional(),
+    AUTO_SEED_COUNT: z.string().optional()
 });
 
 export const EnvSchema = envSchema.parse(process.env);

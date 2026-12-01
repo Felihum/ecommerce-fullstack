@@ -4,10 +4,8 @@ import BookCover, { type BookDetails } from '../BookCover/BookCover';
 import './PayamentModal.css';
 import QRCode from 'qrcode';
 import { formatPrice } from '../../utils/format-price.util';
-import { useNavigate } from 'react-router-dom';
 
 type PixPayment = {
-  paymentId: string;
   copyPaste: string;
   qrCode: string;
   expiresAt: string;
@@ -41,8 +39,6 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
   const [pixPayment, setPixPayment] = useState<PixPayment | null>(null);
   const [copied, setCopied] = useState(false);
   const [qrCodeImage, setQrCodeImage] = useState<string | null>(null);
-  const navigate = useNavigate();
-  const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,16 +86,6 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
     };
   }, [pixPayment]);
 
-  useEffect(() => {
-    if (!pixPayment || !qrCodeImage) return;
-
-    const timeout = setTimeout(() => {
-      handleConfirmPayment();
-    }, 3000);
-
-    return () => clearTimeout(timeout);
-  }, [pixPayment, qrCodeImage]);
-
   if (!isOpen) return null;
 
   const discount = book.discount ?? 0;
@@ -114,53 +100,6 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setFeedback('Não foi possível copiar o código Pix.');
-    }
-  }
-
-  async function handleConfirmPayment() {
-    if (!pixPayment) return;
-
-    const now = new Date().toISOString().slice(0, 19);
-
-    const payload = {
-      id: pixPayment.paymentId,
-      type: 'payment.confirmed',
-      created_at: now,
-      data: {
-        payment: {
-          id: pixPayment.paymentId,
-          external_reference: pixPayment.paymentId,
-          status: 'confirmed',
-          amount: {
-            value: finalPrice,
-            currency: 'BRL',
-          },
-          method: 'pix',
-          paid_at: now,
-          pix: {
-            end_to_end_id: `end_to_end_id_${Date.now()}`,
-          },
-        },
-      },
-    };
-
-    try {
-      const response = await fetch(apiUrl('/webhook/payment'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Webhook respondeu com status ${response.status}.`);
-      }
-
-      setIsPaymentConfirmed(true);
-    } catch (error) {
-      console.error('Erro ao confirmar pagamento:', error);
-      setFeedback('Não foi possível confirmar o pagamento de teste.');
     }
   }
 
@@ -292,23 +231,7 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
             </p>
 
             <div className="payment-modal-qr-container">
-              {isPaymentConfirmed ? (
-                <div className="payment-modal-confirmation">
-                  <div className="payment-modal-confirmation-icon">
-                    <span>✓</span>
-                  </div>
-
-                  <h3>Pagamento confirmado!</h3>
-
-                  <button
-                    type="button"
-                    className="payment-modal-library-button"
-                    onClick={() => navigate('/library')}
-                  >
-                    Ir para minha biblioteca
-                  </button>
-                </div>
-              ) : qrCodeImage ? (
+              {qrCodeImage ? (
                 <img
                   src={qrCodeImage}
                   alt="QR Code para pagamento Pix"

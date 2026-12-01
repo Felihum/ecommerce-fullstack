@@ -6,6 +6,12 @@ import type { Book, Rendition } from "epubjs";
 
 import "./ReaderPage.css";
 import { httpClient } from "../../infrastructure/http";
+import {
+    getReadingProgress,
+    saveReadingProgress,
+} from "../../api/readingProgressService";
+
+const SAVE_DEBOUNCE_MS = 1500;
 
 interface Purchase {
     id: string;
@@ -20,6 +26,7 @@ interface Purchase {
 
 interface ReadingLocation {
     start: {
+        cfi: string;
         displayed: {
             page: number;
             total: number;
@@ -38,6 +45,13 @@ function ReaderPage() {
 
     const [title, setTitle] = useState("");
     const [contentUrl, setContentUrl] = useState<string | null>(null);
+    const [productId, setProductId] = useState<string | null>(null);
+
+    // progresso de leitura
+    const lastCfiRef = useRef<string | null>(null);
+    const pendingSaveRef = useRef<{ location: string; percentage: number } | null>(null);
+    const saveTimerRef = useRef<number | undefined>(undefined);
+    const canSaveRef = useRef(false);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -78,6 +92,7 @@ function ReaderPage() {
                 if (cancelled) return;
 
                 setTitle(purchase.product.title);
+                setProductId(purchase.product.id);
                 setContentUrl(purchase.product.contentUrl);
             } catch (err) {
                 if (!cancelled) {
@@ -103,8 +118,51 @@ function ReaderPage() {
         };
     }, [purchaseId]);
 
+    const flushProgress = useCallback(async () => {
+        window.clearTimeout(saveTimerRef.current);
+
+        const pending = pendingSaveRef.current;
+
+        if (!pending || !productId || !canSaveRef.current) return;
+
+        pendingSaveRef.current = null;
+
+        try {
+            await saveReadingProgress(productId, pending);
+        } catch (err) {
+            console.error("Não foi possível salvar o progresso:", err);
+        }
+    }, [productId]);
+
+    const scheduleSave = useCallback(
+        (location: string, percentage: number) => {
+            pendingSaveRef.current = { location, percentage };
+
+            window.clearTimeout(saveTimerRef.current);
+            saveTimerRef.current = window.setTimeout(() => {
+                void flushProgress();
+            }, SAVE_DEBOUNCE_MS);
+        },
+        [flushProgress]
+    );
+
+    // salva ao esconder a aba / trocar de app
     useEffect(() => {
-        if (!contentUrl || !viewerRef.current) return;
+        function handleVisibility() {
+            if (document.visibilityState === "hidden") {
+                void flushProgress();
+            }
+        }
+
+        document.addEventListener("visibilitychange", handleVisibility);
+
+        return () => {
+            document.removeEventListener("visibilitychange", handleVisibility);
+        };
+    }, [flushProgress]);
+
+    useEffect(() => {
+        if (!contentUrl || !productId || !viewerRef.current) return;
 
         let cancelled = false;
 
@@ -122,6 +180,18 @@ function ReaderPage() {
 
                 console.log("EPUB size:", arrayBuffer.byteLength);
                 console.log("EPUB signature:", new Uint8Array(arrayBuffer).slice(0, 4));
+
+                // posição salva anteriormente (se houver)
+                let savedLocation: string | null = null;
+
+                try {
+                    const saved = await getReadingProgress(productId!);
+                    savedLocation = saved.location;
+                } catch (err) {
+                    console.error("Não foi possível buscar o progresso:", err);
+                }
+
+                if (cancelled) return;
 
                 const book = ePub(arrayBuffer);
                 bookRef.current = book;
@@ -152,16 +222,33 @@ function ReaderPage() {
                     (location: ReadingLocation) => {
                         if (cancelled) return;
 
-                        setProgress(
-                            Math.round(location.start.percentage * 100)
-                        );
+                        const cfi = location.start.cfi;
+                        lastCfiRef.current = cfi;
+
+                        // o epub.js só calcula a porcentagem depois de gerar as "locations"
+                        const locationsReady = book.locations.length() > 0;
+                        const fraction = locationsReady
+                            ? book.locations.percentageFromCfi(cfi)
+                            : location.start.percentage;
+                        const percentage = Math.round(fraction * 1000) / 10;
+
+                        setProgress(Math.round(percentage));
 
                         setCurrentPage(location.start.displayed.page);
                         setTotalPages(location.start.displayed.total);
+
+                        if (canSaveRef.current && locationsReady) {
+                            scheduleSave(cfi, percentage);
+                        }
                     }
                 );
 
-                await rendition.display();
+                // retoma de onde parou; se o CFI não for mais válido, abre do início
+                try {
+                    await rendition.display(savedLocation ?? undefined);
+                } catch {
+                    await rendition.display();
+                }
 
                 const navigation = await book.loaded.navigation;
 
@@ -175,6 +262,22 @@ function ReaderPage() {
                 );
 
                 setLoading(false);
+
+                // gera as locations em segundo plano; só então começa a salvar
+                void book.locations.generate(1600).then(() => {
+                    if (cancelled) return;
+
+                    canSaveRef.current = true;
+
+                    const cfi = lastCfiRef.current;
+
+                    if (cfi && cfi !== savedLocation) {
+                        scheduleSave(
+                            cfi,
+                            Math.round(book.locations.percentageFromCfi(cfi) * 1000) / 10
+                        );
+                    }
+                });
             } catch (err) {
                 console.error("EPUB initialization error:", err);
 
@@ -190,13 +293,16 @@ function ReaderPage() {
         return () => {
             cancelled = true;
 
+            void flushProgress();
+            canSaveRef.current = false;
+
             renditionRef.current?.destroy();
             bookRef.current?.destroy();
 
             renditionRef.current = null;
             bookRef.current = null;
         };
-    }, [contentUrl]);
+    }, [contentUrl, productId, flushProgress, scheduleSave]);
 
     const nextPage = useCallback(() => {
         void renditionRef.current?.next();
@@ -367,6 +473,7 @@ function ReaderPage() {
             <footer className="reader-footer">
                 <span>
                     Página {currentPage} de {totalPages || "—"}
+                    {progress > 0 && ` · ${progress}% lido`}
                 </span>
             </footer>
         </main>

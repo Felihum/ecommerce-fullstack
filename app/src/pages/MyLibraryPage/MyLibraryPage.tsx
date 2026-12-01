@@ -4,6 +4,7 @@ import { useAuth } from "../../modules/auth/context/use-auth";
 import { httpClient } from "../../infrastructure/http";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
+import { listReadingProgress } from "../../api/readingProgressService";
 
 interface Purchase {
     id: string;
@@ -22,6 +23,7 @@ function MyLibraryPage() {
     const navigate = useNavigate();
 
     const [purchases, setPurchases] = useState<Purchase[]>([]);
+    const [progressByProduct, setProgressByProduct] = useState<Record<string, number>>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +36,19 @@ function MyLibraryPage() {
                 const response = await httpClient.get<Purchase[]>("/purchase");
 
                 setPurchases(response);
+
+                // o progresso é um extra: se falhar, a biblioteca continua funcionando
+                try {
+                    const progress = await listReadingProgress();
+
+                    setProgressByProduct(
+                        Object.fromEntries(
+                            progress.map((item) => [item.productId, item.percentage])
+                        )
+                    );
+                } catch (err) {
+                    console.error("Error loading reading progress:", err);
+                }
             } catch (err) {
                 console.error("Error loading purchases:", err);
                 setError("Não foi possível carregar sua biblioteca.");
@@ -95,11 +110,28 @@ function MyLibraryPage() {
                                     <h2>{purchase.product.title}</h2>
                                     <p>{purchase.product.description}</p>
 
+                                    {(progressByProduct[purchase.product.id] ?? 0) > 0 && (
+                                        <div
+                                            className="reading-progress"
+                                            aria-label={`${Math.round(progressByProduct[purchase.product.id])}% lido`}
+                                        >
+                                            <div className="reading-progress__bar">
+                                                <div
+                                                    className="reading-progress__fill"
+                                                    style={{ width: `${progressByProduct[purchase.product.id]}%` }}
+                                                />
+                                            </div>
+                                            <span>{Math.round(progressByProduct[purchase.product.id])}% lido</span>
+                                        </div>
+                                    )}
+
                                     <button
                                         className="read-btn"
                                         onClick={() => navigate(`/reader/${purchase.id}`)}
                                     >
-                                        Ler livro
+                                        {(progressByProduct[purchase.product.id] ?? 0) > 0
+                                            ? "Continuar lendo"
+                                            : "Ler livro"}
                                     </button>
                                 </div>
                             </article>

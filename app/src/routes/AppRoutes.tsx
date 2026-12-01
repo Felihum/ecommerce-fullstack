@@ -8,6 +8,7 @@ import Privacidade from '../pages/FooterPages/Privacidade';
 import ExplorePage from '../pages/ExplorePage/ExplorePage';
 import MyLibraryPage from '../pages/MyLibraryPage/MyLibraryPage';
 import ReaderPage from '../pages/ReaderPage/ReaderPage';
+import AdminImportPage from '../pages/AdminImportPage/AdminImportPage';
 
 type AppRoutesProps = {
   onOpenAuth?: () => void;
@@ -30,6 +31,7 @@ function AppRoutes({ onOpenAuth }: AppRoutesProps) {
       {/* <Route path="/explorar" element={<ExplorePage />} /> */}
       <Route path="/library" element={<MyLibraryPage />} />
       <Route path="/reader/:purchaseId" element={<ReaderPage />} />
+      <Route path="/admin/importar" element={<AdminImportPage />} />
     </Routes>
   );
 }
