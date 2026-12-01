@@ -1,7 +1,7 @@
 # ==========================================
 # Estágio 1: Instalação e Compilação
 # ==========================================
-FROM node:20-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS builder
 
 WORKDIR /usr/src/app
 
@@ -29,7 +29,7 @@ RUN pnpm build
 # ==========================================
 # Estágio 2: Produção
 # ==========================================
-FROM node:20-bookworm-slim AS runner
+FROM node:22-bookworm-slim AS runner
 
 WORKDIR /usr/src/app
 
