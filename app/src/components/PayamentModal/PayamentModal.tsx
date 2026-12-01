@@ -3,6 +3,7 @@ import { apiUrl } from '../../api/api';
 import BookCover, { type BookDetails } from '../BookCover/BookCover';
 import './PayamentModal.css';
 import QRCode from 'qrcode';
+import { formatPrice } from '../../utils/format-price.util';
 
 type PixPayment = {
   copyPaste: string;
@@ -31,12 +32,6 @@ function isPixPayment(value: unknown): value is PixPayment {
     Number.isFinite(Date.parse(value.expiresAt))
   );
 }
-
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(value);
 
 function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -8,6 +8,7 @@ import BookPurchaseActions from '../../components/BookPurchaseActions/BookPurcha
 import PayamentModal from '../../components/PayamentModal/PayamentModal';
 import './BookDetailsPage.css';
 import Navbar from '../../components/Navbar/Navbar';
+import { formatPrice } from '../../utils/format-price.util';
 
 type BookDetailsPageProps = {
   book?: BookDetails;
@@ -61,12 +62,6 @@ function mapProductToBook(value: unknown): BookDetails {
     coverUrl: typeof imageUrl === 'string' ? imageUrl : undefined,
   };
 }
-
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(value);
 
 function BookDetailsPage({
   book,
