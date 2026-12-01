@@ -32,11 +32,13 @@ export class RegisterUseCase{
 
         const passwordHash = await this.passwordHasher.encrypt(password.toString())
 
-        return await this.userRepository.insert(new User(
+        const userPersisted = await this.userRepository.insert(new User(
             cpf,
             input.name,
             email,
             passwordHash
         ))
+
+        return userPersisted.toDict() 
     }
 }

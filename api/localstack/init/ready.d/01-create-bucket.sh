@@ -18,3 +18,34 @@ else
     echo "Bucket created successfully!"
 
 fi
+
+echo "Configuring S3 bucket CORS..."
+
+awslocal s3api put-bucket-cors \
+    --bucket "${S3_BUCKET_NAME}" \
+    --cors-configuration '{
+        "CORSRules": [
+            {
+                "AllowedOrigins": [
+                    "http://localhost:3000"
+                ],
+                "AllowedMethods": [
+                    "GET",
+                    "HEAD"
+                ],
+                "AllowedHeaders": [
+                    "*"
+                ],
+                "ExposeHeaders": [
+                    "ETag",
+                    "Content-Length",
+                    "Content-Type",
+                    "Accept-Ranges",
+                    "Content-Range"
+                ],
+                "MaxAgeSeconds": 3600
+            }
+        ]
+    }'
+
+echo "S3 bucket CORS configured successfully!"

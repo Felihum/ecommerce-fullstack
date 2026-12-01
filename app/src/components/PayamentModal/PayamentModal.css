@@ -9,6 +9,85 @@
   background-color: color-mix(in srgb, var(--text-primary) 55%, transparent);
 }
 
+.payment-modal-pix-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.payment-modal-pix-result h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.payment-modal-pix-expiration {
+  margin: 0;
+  color: #777;
+  font-size: 0.9rem;
+}
+
+.payment-modal-qr-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+}
+
+.payment-modal-qr-code {
+  display: block;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+}
+
+.payment-modal-copy-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+}
+
+.payment-modal-copy-section label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.payment-modal-copy-section textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  background: #f8f8f8;
+}
+
+.payment-modal-copy-button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #16a36a;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.payment-modal-copy-button:hover {
+  background: #128454;
+}
+
 .payment-modal-card {
   width: 100%;
   max-width: 760px;

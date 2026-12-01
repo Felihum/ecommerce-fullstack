@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { apiUrl } from '../../api/api';
 import BookCover, { type BookDetails } from '../BookCover/BookCover';
 import './PayamentModal.css';
+import QRCode from 'qrcode';
+import { formatPrice } from '../../utils/format-price.util';
 
 type PixPayment = {
   copyPaste: string;
@@ -31,16 +33,12 @@ function isPixPayment(value: unknown): value is PixPayment {
   );
 }
 
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(value);
-
 function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [pixPayment, setPixPayment] = useState<PixPayment | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [qrCodeImage, setQrCodeImage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -55,10 +53,55 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (!pixPayment) {
+      setQrCodeImage(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function generateQRCode() {
+      try {
+        const image = await QRCode.toDataURL(pixPayment!.copyPaste, {
+          width: 250,
+          margin: 2,
+          errorCorrectionLevel: 'M',
+        });
+
+        if (!cancelled) {
+          setQrCodeImage(image);
+        }
+      } catch {
+        if (!cancelled) {
+          setFeedback('Não foi possível gerar o QR Code.');
+        }
+      }
+    }
+
+    generateQRCode();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pixPayment]);
+
   if (!isOpen) return null;
 
   const discount = book.discount ?? 0;
   const finalPrice = book.price - (book.price * discount / 100);
+
+
+  async function handleCopyPixCode() {
+    try {
+      await navigator.clipboard.writeText(pixPayment!.copyPaste);
+      setCopied(true);
+
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setFeedback('Não foi possível copiar o código Pix.');
+    }
+  }
 
   async function handlePay() {
     const accessToken = localStorage.getItem('accessToken');
@@ -177,17 +220,49 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
 
         {pixPayment ? (
           <section className="payment-modal-pix-result" aria-label="Dados do Pix">
-            <h3>Pix gerado</h3>
-            <p>
+            <h3>Escaneie o QR Code para pagar</h3>
+
+            <p className="payment-modal-pix-expiration">
               Válido até{' '}
               {new Intl.DateTimeFormat('pt-BR', {
                 dateStyle: 'short',
                 timeStyle: 'short',
               }).format(new Date(pixPayment.expiresAt))}
             </p>
-            <label htmlFor="payment-pix-code">Código Pix copia e cola</label>
-            <textarea id="payment-pix-code" value={pixPayment.copyPaste} readOnly rows={3} />
-            <p>QR Code retornado pela API: {pixPayment.qrCode}</p>
+
+            <div className="payment-modal-qr-container">
+              {qrCodeImage ? (
+                <img
+                  src={qrCodeImage}
+                  alt="QR Code para pagamento Pix"
+                  className="payment-modal-qr-code"
+                />
+              ) : (
+                <p>Gerando QR Code...</p>
+              )}
+            </div>
+
+            <div className="payment-modal-copy-section">
+              <label htmlFor="payment-pix-code">
+                Ou copie o código Pix abaixo:
+              </label>
+
+              <textarea
+                id="payment-pix-code"
+                value={pixPayment.copyPaste}
+                readOnly
+                rows={3}
+                onClick={(event) => event.currentTarget.select()}
+              />
+
+              <button
+                type="button"
+                className="payment-modal-copy-button"
+                onClick={handleCopyPixCode}
+              >
+                {copied ? '✓ Código copiado!' : 'Copiar código Pix'}
+              </button>
+            </div>
           </section>
         ) : (
           <button

@@ -1,8 +1,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import AppRoutes from './AppRoutes';
+import Navbar from '../components/Navbar/Navbar';
 
 const product = {
   id: 'book-123',

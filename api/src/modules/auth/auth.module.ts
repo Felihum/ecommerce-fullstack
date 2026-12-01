@@ -7,7 +7,6 @@ import { SessionRepositoryInterface } from "./domain/contracts/session.repositor
 import { UserEntity, UserTypeormRepository } from "./infrastructure/repositories/user.typeorm.repository";
 import { SessionEntity, SessionTypeOrmRepository } from "./infrastructure/repositories/session.typeorm.repository";
 import { AddressEntity } from "./infrastructure/repositories/address.typeorm.repository";
-import { TypeOrmTransactionContext } from "@infrastructure/database/typeorm/typeorm-transaction-context";
 import { LoginUseCase } from "./domain/use-cases/login.use-case";
 import { UnitOfWorkInterface } from "@infrastructure/database/contracts/unit-of-work.interface";
 import { PasswordHasherInterface } from "./domain/contracts/password.hasher.interface";
@@ -23,6 +22,7 @@ import { AuthenticateAccessTokenUseCase } from "./domain/use-cases/authenticate-
 import { AuthenticationGuard } from "@infrastructure/authentication/guards/authentication.guard";
 import { RefreshTokenUseCase } from "./domain/use-cases/refresh-token.use-case";
 import { DatabaseModule } from "@infrastructure/database/typeorm/typeorm.module";
+import { MeUseCase } from "./domain/use-cases/me.use-case";
 
 export const AUTH_TOKENS = {
   ID_GENERATOR: Symbol("ID_GENERATOR"),
@@ -120,6 +120,17 @@ export const AUTH_TOKENS = {
       inject: [
         UserTypeormRepository,
         AUTH_TOKENS.PASSWORD_HASHER,
+      ],
+    },
+    {
+      provide: MeUseCase,
+      useFactory: (
+        userRepository: UserRepositoryInterface,
+      ) => new MeUseCase(
+        userRepository,
+      ),
+      inject: [
+        UserTypeormRepository,
       ],
     },
     {
