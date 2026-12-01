@@ -81,6 +81,9 @@ export class CreateOrderUseCase{
             await this.paymentRepository.insert(payment, context)
         })
 
-        return pixResponse.pix
+        return {
+            paymentId: paymentId.toString(),
+            ...pixResponse.pix
+        }
     }
 }
