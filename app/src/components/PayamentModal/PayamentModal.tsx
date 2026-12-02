@@ -281,7 +281,7 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
 
         {pixPayment ? (
           <section className="payment-modal-pix-result" aria-label="Dados do Pix">
-            <h3>Escaneie o QR Code para pagar</h3>
+            {/* <h3>Escaneie o QR Code para pagar</h3>
 
             <p className="payment-modal-pix-expiration">
               Válido até{' '}
@@ -289,7 +289,7 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
                 dateStyle: 'short',
                 timeStyle: 'short',
               }).format(new Date(pixPayment.expiresAt))}
-            </p>
+            </p> */}
 
             <div className="payment-modal-qr-container">
               {isPaymentConfirmed ? (
@@ -309,17 +309,50 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
                   </button>
                 </div>
               ) : qrCodeImage ? (
-                <img
-                  src={qrCodeImage}
-                  alt="QR Code para pagamento Pix"
-                  className="payment-modal-qr-code"
-                />
+                <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
+                  <h3>Escaneie o QR Code para pagar</h3>
+
+                  <p className="payment-modal-pix-expiration">
+                    Válido até{' '}
+                    {new Intl.DateTimeFormat('pt-BR', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }).format(new Date(pixPayment.expiresAt))}
+                  </p>
+                  <img
+                    src={qrCodeImage}
+                    alt="QR Code para pagamento Pix"
+                    className="payment-modal-qr-code"
+                  />
+                  <div className="payment-modal-copy-section">
+                    <label htmlFor="payment-pix-code">
+                      Ou copie o código Pix abaixo:
+                    </label>
+
+                    <textarea
+                      id="payment-pix-code"
+                      value={pixPayment.copyPaste}
+                      readOnly
+                      rows={3}
+                      onClick={(event) => event.currentTarget.select()}
+                    />
+
+                    <button
+                      type="button"
+                      className="payment-modal-copy-button"
+                      onClick={handleCopyPixCode}
+                    >
+                      {copied ? '✓ Código copiado!' : 'Copiar código Pix'}
+                    </button>
+                  </div>
+                </div>
+                
               ) : (
                 <p>Gerando QR Code...</p>
               )}
             </div>
 
-            <div className="payment-modal-copy-section">
+            {/* <div className="payment-modal-copy-section">
               <label htmlFor="payment-pix-code">
                 Ou copie o código Pix abaixo:
               </label>
@@ -339,7 +372,7 @@ function PayamentModal({ isOpen, book, onClose, onPay }: PayamentModalProps) {
               >
                 {copied ? '✓ Código copiado!' : 'Copiar código Pix'}
               </button>
-            </div>
+            </div> */}
           </section>
         ) : (
           <button
