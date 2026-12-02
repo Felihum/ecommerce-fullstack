@@ -93,7 +93,6 @@ function MyLibraryPage() {
 
                                 <div className="my-library__book-info">
                                     <h2>{purchase.product.title}</h2>
-                                    <p>{purchase.product.description}</p>
 
                                     <button
                                         className="read-btn"

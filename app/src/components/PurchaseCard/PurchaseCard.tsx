@@ -33,7 +33,7 @@ function PurchaseCard({ book, onSelect }: BookCardProps) {
           <p className="book-author">{book.author}</p>
         </header>
 
-        <p className="book-description">{book.description}</p>
+        {/* <p className="book-description">{book.description}</p> */}
       </section>
     </article>
   );

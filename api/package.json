@@ -24,7 +24,8 @@
     "migration:run": "node -r ts-node/register -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d src/infrastructure/database/typeorm/data-source.ts",
     "migration:revert": "typeorm-ts-node-commonjs -r tsconfig-paths/register migration:revert -d src/infrastructure/database/typeorm/data-source.ts",
     "migration:show": "typeorm-ts-node-commonjs -r tsconfig-paths/register migration:show -d src/infrastructure/database/typeorm/data-source.ts",
-    "migration:create": "pnpm typeorm migration:create"
+    "migration:create": "pnpm typeorm migration:create",
+    "seed:products": "ts-node --files -r tsconfig-paths/register src/infrastructure/database/seeds/products.seed.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1178.0",
@@ -70,6 +71,7 @@
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.2"
   }
 }

@@ -1,0 +1,23 @@
+
+[
+    {
+        "title": "O Pequeno Príncipe",
+        "description": "Uma emocionante fábula de Antoine de Saint-Exupéry sobre amizade, amor e descobertas. Através da jornada de um pequeno príncipe por diferentes planetas, a obra reflete sobre os relacionamentos humanos, a solidão e a importância de enxergar o mundo além das aparências.",
+        "price": "9000"
+    },
+    {
+        "title": "Piranesi",
+        "description": "Um romance misterioso de Susanna Clarke que acompanha Piranesi, um homem que vive em uma imensa Casa repleta de salões infinitos, estátuas e oceanos. Entre descobertas, memórias fragmentadas e segredos, a narrativa constrói uma fascinante reflexão sobre identidade, conhecimento e realidade.",
+        "price": "9000"
+    },
+    {
+        "title": "48 Leis do Poder",
+        "description": "Escrito por Robert Greene, este livro apresenta 48 princípios sobre estratégias de poder, influência e comportamento humano. Reunindo exemplos históricos e reflexões sobre relações sociais e políticas, a obra explora os mecanismos utilizados para conquistar, manter e exercer poder.",
+        "price": "9000"
+    },
+    {
+        "title": "Lógica Socrática",
+        "description": "Uma introdução ao pensamento filosófico de Sócrates, explorando o raciocínio crítico, a investigação por meio de perguntas e o diálogo como ferramentas para alcançar o conhecimento. A obra apresenta os fundamentos do método socrático e sua importância para o desenvolvimento do pensamento lógico e reflexivo.",
+        "price": "9000"
+    }
+]
