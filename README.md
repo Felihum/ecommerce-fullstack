@@ -62,8 +62,8 @@ ornitolivros/
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/Felihum/ecommerce-fullstack.git
-cd ecommerce-fullstack
+git clone https://github.com/Felihum/ornitolivros.git
+cd ornitolivros
 ```
 
 ### 2. Executar o backend
