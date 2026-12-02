@@ -99,27 +99,31 @@ Esse comando inicializa os seguintes serviços:
 | LocalStack | Serviço de armazenamento de arquivos compatível com S3 |
 | Worker | Serviço responsável pelo processamento de tarefas em segundo plano |
 
-Para acompanhar os logs dos serviços:
-
-```bash
-docker compose logs -f
-```
-
-Para acompanhar os logs de um serviço específico:
-
-```bash
-docker compose logs -f api
-```
-
-Para interromper os serviços:
-
-```bash
-docker compose down
-```
 
 **Observação:** Os containers podem ser inicializados e executados independentemente do frontend. Entretanto, para utilizar todas as funcionalidades da plataforma, é necessário que a API esteja disponível.
 
-### 3. Executar o frontend
+### 3. Popular o banco de dados com livros (Seed)
+Após inicializar os serviços do backend, é possível executar o script de seed para cadastrar os livros iniciais da plataforma.
+
+O seed realiza automaticamente as seguintes operações:
+
+1. Lê os dados dos livros definidos no arquivo assets/products.json.
+
+2. Localiza os arquivos correspondentes de cada livro dentro da pasta assets.
+
+3. Realiza o upload das imagens e dos arquivos EPUB para o bucket S3, utilizando o LocalStack.
+
+4. Cadastra os produtos no PostgreSQL, armazenando as URLs dos arquivos enviados.
+
+Para executar o seed, acesse o diretório api e execute:
+
+```bash
+pnpm seed:products
+```
+
+Importante: o LocalStack e o PostgreSQL devem estar em execução antes da execução do seed. Como o script é executado diretamente na máquina local, a configuração do endpoint S3 deve utilizar http://localhost:4566, em vez do hostname interno http://localstack:4566 utilizado pelos containers Docker.
+
+### 4. Executar o frontend
 
 O frontend é executado diretamente na máquina local, sem a necessidade de Docker.
 
